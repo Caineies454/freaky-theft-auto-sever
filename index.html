@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Freaky Theft Auto I</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b14'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%2310b981' stroke='%23fff' stroke-width='3'/%3E%3Ctext x='32' y='40' font-size='22' text-anchor='middle'%3E🛵%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Landscape rotate hint (mobile portrait) -->
+  <div id="rotateHint">
+    <div style="font-size:3rem;">🔄</div>
+    <div style="font-weight:800; font-size:1rem; color:#fff;">XOAY NGANG MÀN HÌNH</div>
+    <div style="font-size:0.78rem; color:#94a3b8; margin-top:4px;">Trải nghiệm tốt nhất trên chế độ nằm ngang</div>
+  </div>
+  <!-- Main Fullscreen 2D Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Toast Stack -->
+  <div id="toastStack"></div>
+
+  <!-- =========================================================================
+       MENU HUB (CHƠI NGAY | CỬA HÀNG | THÀNH TỰU | SỔ TAY | BỘ NHỚ)
+       ========================================================================= -->
+  <div id="menuHub">
+    <div class="hub-topbar" id="topBar1">
+      <div class="brand-block">
+        <div class="brand-logo">🛵</div>
+        <div>
+          <div class="brand-title">FREAKY THEFT AUTO</div>
+          <div class="brand-sub">CHAPTER I • ULTIMATE EDITION</div>
+        </div>
+      </div>
+
+      <div class="resource-strip">
+        <div class="res-pill gold" title="Vàng">🪙 <span id="resGold">0</span></div>
+        <div class="res-pill gem" title="Đá Quý 5 Sao">💎 <span id="resGems">0</span></div>
+        <div class="res-pill ach" title="Thành Tựu">🏆 <span id="resAch">0/50</span></div>
+        <div class="res-pill" title="Rank tay lái" style="border-color:rgba(148,163,184,0.4);">🏅 RANK <span id="resRank">C</span></div>
+        <button class="btn btn-icon" id="btnToggleSfxTop" title="Bật/Tắt Âm Thanh">🔊</button>
+        <button class="btn btn-icon" id="btnToggleBgmTop" title="Bật/Tắt Nhạc Nền">🎵</button>
+        <button class="btn btn-icon" id="btnFullscreen" title="Toàn Màn Hình (F)">⛶</button>
+        <button class="btn btn-icon" id="btnCollapseTop" title="Thu gọn thanh trên">⬆️</button>
+        <button class="btn btn-icon" id="btnMiniGame" title="Mini Game kiếm tiền">🎮</button>
+      </div>
+    </div>
+
+    <div class="hub-nav" id="topBar2">
+      <button class="nav-tab active" data-tab="play"><span class="tab-ico">🚀</span><span class="tab-lbl">CHƠI NGAY</span><span class="tab-sub">5 CHAPTER</span></button>
+      <button class="nav-tab" data-tab="shop"><span class="tab-ico">🛒</span><span class="tab-lbl">CỬA HÀNG</span><span class="tab-sub">24 VĨNH VIỄN</span></button>
+      <button class="nav-tab" data-tab="quests"><span class="tab-ico">📜</span><span class="tab-lbl">CÂU CHUYỆN</span><span class="tab-sub">10 CHƯƠNG</span></button>
+      <button class="nav-tab" data-tab="missions"><span class="tab-ico">🎯</span><span class="tab-lbl">NHIỆM VỤ</span><span class="tab-sub">15 MISSION</span></button>
+      <button class="nav-tab" data-tab="achievements"><span class="tab-ico">🏆</span><span class="tab-lbl">THÀNH TỰU</span><span class="tab-sub">50 HUY HIỆU</span><span class="nav-badge hidden" id="achClaimBadge">0</span></button>
+      <button class="nav-tab" data-tab="stats"><span class="tab-ico">📊</span><span class="tab-lbl">THỐNG KÊ</span><span class="tab-sub">CHI TIẾT</span></button>
+      <button class="nav-tab" data-tab="bestiary"><span class="tab-ico">📖</span><span class="tab-lbl">SỔ TAY</span><span class="tab-sub">HƯỚNG DẪN</span></button>
+      <button class="nav-tab" data-tab="settings"><span class="tab-ico">💾</span><span class="tab-lbl">BỘ NHỚ</span><span class="tab-sub">CÀI ĐẶT</span></button>
+      <button class="nav-tab" data-tab="account"><span class="tab-ico">👤</span><span class="tab-lbl">TÀI KHOẢN</span><span class="tab-sub">CLOUD</span></button>
+      <button class="btn btn-icon" id="btnCollapseNav" title="Thu gọn thanh menu">☰</button>
+    </div>
+
+    <div class="hub-content" id="hubContent">
+      <!-- Dynamic tab content rendered here -->
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       WAVE SHOP (Brotato-style) — hiển thị sau mỗi wave
+       ========================================================================= -->
+  <div id="statsModal" class="overlay hidden">
+    <div class="modal" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="font-family:'Chakra Petch',sans-serif; color:#7dd3fc;">📊 STATS</h2>
+        <button class="btn btn-sm btn-ghost" id="btnStatsClose">✖</button>
+      </div>
+      <div id="statsBody" class="stats-body"></div>
+    </div>
+  </div>
+
+  <div id="runShopModal" class="overlay hidden">
+    <div class="modal" style="max-width:900px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h2 style="font-family:'Chakra Petch',sans-serif; font-size:1.6rem; color:#fbbf24;">🛒 CỬA HÀNG <span id="shopWaveTxt">WAVE 1</span></h2>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div class="res-pill gold">🪙 <span id="shopGoldTxt">0</span></div>
+          <button class="btn btn-cyan btn-sm" id="btnShopReroll">🎲 Reroll (<span id="shopRerollTxt">15</span>)</button>
+          <button class="btn btn-gold btn-sm" id="btnLuckySpin" title="Free mỗi 5 phút">🎰 Lucky Spin (<span id="spinTimerTxt">5:00</span>)</button>
+          <button class="btn btn-emerald btn-sm" id="btnShopGo">▶️ Vào Wave Tiếp Theo</button>
+        </div>
+      </div>
+      <div class="shop-cards-grid" id="runShopCards"></div>
+      <div class="ws-section">
+        <div class="ws-header">
+          <h3 style="color:#a5f3fc; font-family:'Chakra Petch',sans-serif;">🎒 WEAPON STUFF — TRANG BỊ &amp; GHÉP VŨ KHÍ</h3>
+          <div style="font-size:0.75rem; color:#94a3b8;">Chọn tối đa 6 slot trang bị • 2 món cùng loại cùng Lv → nút GHÉP thành +1 Lv</div>
+        </div>
+        <div class="ws-grid" id="weaponStuffGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini Game modal (Đua Xe Kiếm Tiền) -->
+  <div id="miniGameModal" class="overlay hidden">
+    <div class="modal" style="max-width:700px; text-align:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 style="font-family:'Chakra Petch',sans-serif; color:#fbbf24;">🎮 MINI GAME: ĐUA XE KIẾM TIỀN</h2>
+        <button class="btn btn-sm btn-ghost" id="btnMiniGameClose">✖</button>
+      </div>
+      <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:8px;">Điều khiển 🛵 né 🚧 và hứng 🪙 — mỗi đồng = 2 Vàng thật! Bấm phím ← → hoặc chạm 2 bên màn hình.</p>
+      <div style="display:flex; gap:10px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;">
+        <div class="res-pill gold">🪙 <span id="mgScore">0</span></div>
+        <div class="res-pill cyan" style="border-color:rgba(56,189,248,0.5); color:#bae6fd;">🏆 <span id="mgBest">0</span></div>
+      </div>
+      <canvas id="mgCanvas" width="640" height="400" style="max-width:100%; border-radius:12px; border:2px solid rgba(56,189,248,0.4); background:#0a1020; touch-action:none;"></canvas>
+      <div style="margin-top:10px;">
+        <button class="btn btn-emerald" id="btnMgStart">▶️ Bắt Đầu Đua (Space)</button>
+        <button class="btn btn-gold" id="btnMgCashOut" disabled>💰 Lãnh Thưởng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       IN-GAME HUD
+       ========================================================================= -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <!-- Left: Vitals -->
+      <div class="hud-panel hud-vitals">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:0.8rem; font-weight:800;">
+          <span id="hudBikeLabel">🛵 Shipper</span>
+          <span style="background:linear-gradient(135deg,#f59e0b,#ea580c); padding:1px 8px; border-radius:99px; font-size:0.72rem;" id="hudLvl">LV.1</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill bar-hp" id="hudHpBar"></div>
+          <div class="bar-label" id="hudHpTxt">100 / 100</div>
+        </div>
+        <div class="bar-track" style="height:10px; margin-bottom:4px;">
+          <div class="bar-fill bar-xp" id="hudXpBar"></div>
+          <div class="bar-label" id="hudXpTxt" style="font-size:0.6rem;">0 / 20 XP</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.73rem; color:#cbd5e1;">
+          <span id="hudShieldTxt">🛡️ Sẵn sàng</span>
+          <span id="hudReviveTxt" style="color:#fde68a;"></span>
+        </div>
+      </div>
+
+      <!-- Center: Wave, Timer, Combo, Boss Bar -->
+      <div class="hud-center">
+        <div class="hud-panel wave-banner-hud">
+          <div class="wave-title-row">
+            <span id="hudWaveTxt" style="color:#fbbf24;">WAVE 1 / 100</span>
+            <span id="hudTimerTxt" style="color:#38bdf8;">00:00</span>
+          </div>
+          <div class="bar-track" style="height:9px; margin-bottom:0;">
+            <div class="bar-fill bar-wave" id="hudWaveBar" style="width:0%;"></div>
+            <div class="bar-label" id="hudWaveSub" style="font-size:0.58rem;">Quái còn lại: 10</div>
+          </div>
+        </div>
+
+        <div class="stat-chips">
+          <div class="chip" style="color:#fde68a;">🪙 <span id="hudGold">0</span></div>
+          <div class="chip" style="color:#bae6fd;">💎 <span id="hudGems">0</span></div>
+          <div class="chip">💥 <span id="hudKills">0</span></div>
+          <div class="chip" id="hudComboChip">🔥 x0</div>
+        </div>
+
+        <div id="bossBarWrap" class="hidden">
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:800; color:#fecaca; margin-bottom:3px;">
+            <span id="bossNameTxt">🚌 BOSS</span>
+            <span id="bossHpTxt">100%</span>
+          </div>
+          <div class="bar-track" style="height:11px; margin-bottom:0;">
+            <div class="bar-fill" id="bossHpBar" style="background:linear-gradient(90deg,#dc2626,#f97316,#fbbf24);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Controls & Minimap -->
+      <div class="hud-right">
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-icon" id="btnHudStats" title="Thông Số (C)">📊</button>
+          <button class="btn btn-icon" id="btnHudMute" title="Âm thanh">🔊</button>
+          <button class="btn btn-icon" id="btnHudPause" title="Tạm dừng (ESC)">⏸️</button>
+        </div>
+        <div class="minimap-box">
+          <canvas id="minimapCanvas" width="112" height="112"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom: Weapons & Active Skills -->
+    <div class="hud-bottom">
+      <div class="hud-panel weapons-strip" id="hudWeaponsStrip"></div>
+      <div class="ability-cluster">
+        <button class="ab-btn" id="btnDash" title="Lạng Lách (Space / Shift)">
+          <div class="ab-cd" id="dashCdOverlay"></div>
+          <span class="ab-icon">💨</span>
+          <span class="ab-key">SPACE</span>
+        </button>
+        <button class="ab-btn ult" id="btnUlt" title="Chiêu Cuối 5 Sao (E)">
+          <div class="ab-cd" id="ultCdOverlay"></div>
+          <span class="ab-icon">🌟</span>
+          <span class="ab-key" id="ultPctTxt">0% [E]</span>
+        </button>
+        <button class="ab-btn ult" id="btnUlt2" title="Bom Hàng Không (Q)">
+          <div class="ab-cd" id="ult2CdOverlay"></div>
+          <span class="ab-icon">💥</span>
+          <span class="ab-key" id="ult2PctTxt">0% [Q]</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Joystick -->
+  <div id="joystickZone">
+    <div class="joy-base" id="joyBase">
+      <div class="joy-knob" id="joyKnob"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODALS: LEVEL UP | WAVE 50 UNLOCK | PAUSE | GAME OVER/VICTORY | CONFIRM
+       ========================================================================= -->
+  <div id="levelUpModal" class="overlay hidden">
+    <div class="modal">
+      <div style="text-align:center;">
+        <span style="display:inline-block; padding:4px 12px; border-radius:99px; background:rgba(251,191,36,0.2); border:1px solid #fbbf24; color:#fde68a; font-size:0.75rem; font-weight:800;">⭐ LÊN CẤP ĐỘ MỚI!</span>
+        <h2 id="lvlUpTitle" style="font-family:'Chakra Petch',sans-serif; font-size:1.85rem; color:#fbbf24; margin:6px 0 4px;">CHỌN 1 THẺ NÂNG CẤP</h2>
+        <p style="font-size:0.84rem; color:#94a3b8;">Click vào thẻ hoặc bấm phím <strong>1 / 2 / 3</strong> để chọn nhanh</p>
+      </div>
+      <div class="cards-3" id="lvlUpCards"></div>
+    </div>
+  </div>
+
+  <div id="wave50Modal" class="overlay hidden">
+    <div class="modal" style="max-width:540px; text-align:center;">
+      <div style="font-size:3.2rem; margin-bottom:6px;">🎉🏆🎉</div>
+      <h2 style="font-family:'Chakra Petch',sans-serif; font-size:1.9rem; color:#fbbf24; margin-bottom:8px;">VƯỢT QUA WAVE 50!</h2>
+      <p id="wave50Msg" style="color:#e2e8f0; font-size:0.94rem; line-height:1.5; margin-bottom:18px;">
+        Chúc mừng bạn đã đánh bại Trùm Wave 50 và mở khóa Chapter tiếp theo! Bạn muốn tiếp tục chinh phục Wave 100 hay quay về Menu?
+      </p>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-emerald" id="btnContinue100">🔥 Chơi Tiếp Lên Wave 100</button>
+        <button class="btn btn-gold" id="btnGoNextChapter">🏠 Về Menu Sang Chapter Mới</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pauseModal" class="overlay hidden">
+    <div class="modal" style="max-width:420px; text-align:center;">
+      <h2 style="font-family:'Chakra Petch',sans-serif; font-size:1.8rem; color:#38bdf8; margin-bottom:8px;">⏸️ TẠM DỪNG</h2>
+      <p style="color:#94a3b8; font-size:0.88rem; margin-bottom:20px;">Đang nghỉ chân uống trà đá vỉa hè...</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn btn-emerald" id="btnResumeGame">▶️ Tiếp Tục Chơi</button>
+        <button class="btn btn-cyan" id="btnSpeedWave" title="Tốc độ spawn quái">⚡ SPEED WAVE: 1x</button>
+        <button class="btn btn-orange" id="btnRestartRun">🔄 Chơi Lại Chapter Này</button>
+        <button class="btn btn-danger" id="btnQuitToHub">🏠 Lưu Vàng &amp; Về Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="endModal" class="overlay hidden">
+    <div class="modal" style="max-width:600px; text-align:center;">
+      <div id="endBadge" style="display:inline-block; padding:4px 14px; border-radius:99px; font-size:0.78rem; font-weight:800; margin-bottom:8px;"></div>
+      <h2 id="endTitle" style="font-family:'Chakra Petch',sans-serif; font-size:2.1rem; margin-bottom:6px;"></h2>
+      <p id="endDesc" style="color:#cbd5e1; font-size:0.9rem; margin-bottom:10px;"></p>
+
+      <div class="summary-grid">
+        <div class="sum-box"><small>🌊 Wave Đạt Được</small><strong id="sumWave" style="color:#fbbf24;">1/100</strong></div>
+        <div class="sum-box"><small>🪙 Vàng Thu Được</small><strong id="sumGold" style="color:#fde68a;">+0</strong></div>
+        <div class="sum-box"><small>💎 Đá Quý 5 Sao</small><strong id="sumGems" style="color:#7dd3fc;">+0</strong></div>
+        <div class="sum-box"><small>💥 Quái Đã Hạ</small><strong id="sumKills">0</strong></div>
+        <div class="sum-box"><small>📦 Đơn Hỏa Tốc</small><strong id="sumOrders">0</strong></div>
+        <div class="sum-box"><small>🔥 Combo Cao Nhất</small><strong id="sumCombo">x0</strong></div>
+        <div class="sum-box"><small>⚔️ Tổng ST Gây Ra</small><strong id="sumDmg" style="color:#f97316;">0</strong></div>
+        <div class="sum-box"><small>📊 DPS Trung Bình</small><strong id="sumDps" style="color:#a855f7;">0</strong></div>
+        <div class="sum-box"><small>🩸 ST Đã Nhận</small><strong id="sumTaken" style="color:#ef4444;">0</strong></div>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-emerald" id="btnEndRetry">🔄 Chơi Lại</button>
+        <button class="btn btn-ghost" id="btnEndMenu">🏠 Về Menu Chính</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirmModal" class="overlay hidden">
+    <div class="modal" style="max-width:420px; text-align:center;">
+      <h3 id="confirmTitle" style="font-size:1.3rem; color:#f87171; margin-bottom:8px;">⚠️ Xác Nhận</h3>
+      <p id="confirmText" style="color:#cbd5e1; font-size:0.88rem; margin-bottom:20px;"></p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn btn-danger" id="btnConfirmYes">Đồng Ý</button>
+        <button class="btn btn-ghost" id="btnConfirmNo">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="account.js"></script>
+  <script src="scripts.js"></script>
+</body>
+</html>

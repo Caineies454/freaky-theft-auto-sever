@@ -1,0 +1,15 @@
+{
+  "name": "freaky-theft-auto-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Backend API cho Freaky Theft Auto I — Vercel Serverless + Supabase (Postgres)",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "pg": "^8.11.3",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

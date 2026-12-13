@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freaky Foundation</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-wrapper">
+            <!-- Left Side - Branding -->
+            <div class="login-left">
+                <div class="login-branding">
+                    <div class="ff-logo-large">
+                        <span class="ff-text-large">FF</span>
+                        <span class="ff-register-large">®</span>
+                    </div>
+                    <h1 class="brand-title">Freaky Foundation</h1>
+                    <p class="brand-tagline">For the Freak. For the Freedom.</p>
+                    <p class="brand-desc">Tổ chức bí ẩn, nơi những người đặc biệt quy tụ</p>
+                </div>
+            </div>
+
+            <!-- Right Side - Login Form -->
+            <div class="login-right">
+                <div class="login-box">
+                    <h2>Đăng Nhập</h2>
+                    <p class="login-subtitle">Nhập mật khẩu để truy cập</p>
+                    
+                    <form id="loginForm" class="login-form">
+                        <div class="password-input-group">
+                            <input type="password" id="password" placeholder="Nhập mật khẩu..." required>
+                            <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('password')">
+                                <span id="passwordToggleIcon">👁️</span>
+                            </button>
+                        </div>
+
+                        <label class="checkbox-remember">
+                            <input type="checkbox" id="rememberLogin">
+                            <span class="checkbox-text">Nhớ lần đăng nhập này</span>
+                        </label>
+
+                        <button type="submit" class="btn-login">VÀO FF</button>
+                        <p id="errorMsg" class="error-message"></p>
+                        
+                        <div class="login-info">
+                            <p class="info-title">💡 Gợi ý:</p>
+                            <p class="info-text">Mật khẩu bắt đầu với "FF-"</p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Member Level 1 Selection -->
+    <div id="memberSelection" class="member-selection hidden">
+        <div class="selection-box">
+            <div class="ff-logo">
+                <span class="ff-text">FF</span>
+                <span class="ff-register">®</span>
+            </div>
+            <h2>Chọn cấp độ thành viên</h2>
+            
+            <button class="btn-member-select" data-level="normal">
+                <span class="level-icon">👤</span>
+                <span class="level-name">Thành viên bình thường</span>
+                <span class="level-desc">Truy cập cơ bản</span>
+            </button>
+            
+            <button class="btn-member-select" data-level="ceo">
+                <span class="level-icon">👑</span>
+                <span class="level-name">CEO</span>
+                <span class="level-desc">Truy cập độc quyền</span>
+            </button>
+
+            <button class="btn-back" onclick="goBackToFirstLogin()">← Quay lại</button>
+        </div>
+    </div>
+
+    <!-- Member Level Password -->
+    <div id="memberPasswordScreen" class="login-container hidden">
+        <div class="login-box">
+            <div class="ff-logo">
+                <span class="ff-text">FF</span>
+                <span class="ff-register">®</span>
+            </div>
+            <h2 id="memberTitle">Thành viên bình thường</h2>
+            <p id="memberSubtitle" class="member-subtitle"></p>
+            
+            <form id="memberPasswordForm" class="login-form">
+                <div class="password-input-group">
+                    <input type="password" id="memberPassword" placeholder="Nhập mật khẩu cấp 2..." required>
+                    <button type="button" class="btn-toggle-password" onclick="togglePasswordVisibility('memberPassword')">
+                        <span id="memberPasswordToggleIcon">👁️</span>
+                    </button>
+                </div>
+                <button type="submit" class="btn-login">TIẾP TỤC</button>
+                <p id="memberErrorMsg" class="error-message"></p>
+                
+                <div class="login-info">
+                    <p class="info-title">ℹ️ Thông tin cấp độ:</p>
+                    <p class="info-text" id="memberLevelInfo"></p>
+                </div>
+            </form>
+            
+            <button class="btn-back" onclick="goBackToSelection()">← Quay lại</button>
+        </div>
+    </div>
+
+    <!-- Normal Member Dashboard -->
+    <div id="normalDashboard" class="dashboard hidden">
+        <div class="topbar">
+            <div class="topbar-left">
+                <button class="btn-sidebar-toggle" onclick="toggleSidebar()" title="Bật/Tắt menu">☰</button>
+                <div class="topbar-brand">
+                    <span class="topbar-logo">FF®</span>
+                    <span class="topbar-title">Freaky Foundation</span>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="btn-theme-toggle" onclick="toggleTheme()" title="Chế độ sáng/tối">🌙</button>
+                <span class="user-info">Thành viên bình thường</span>
+                <button class="btn-logout" onclick="logout()">Đăng xuất</button>
+            </div>
+        </div>
+
+        <div class="dashboard-wrapper">
+            <aside id="sidebar" class="sidebar">
+                <div class="sidebar-header">
+                    <h3>FF Menu</h3>
+                    <button class="btn-sidebar-close" onclick="toggleSidebar()">✕</button>
+                </div>
+                <nav class="sidebar-menu">
+                    <button class="sidebar-item active" onclick="showHome(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">🏠</span>
+                        <span class="sidebar-text">Trang chủ</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showWantedList(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">⚠️</span>
+                        <span class="sidebar-text">WANTED</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showMembers(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">👥</span>
+                        <span class="sidebar-text">Thành viên</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showVideo(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">🎬</span>
+                        <span class="sidebar-text">Video</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showFreaky(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">🔥</span>
+                        <span class="sidebar-text">Freaky</span>
+                    </button>
+                    <button class="sidebar-item" onclick="openWebsites(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">🌐</span>
+                        <span class="sidebar-text">Các Web</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showVerity(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">💜</span>
+                        <span class="sidebar-text">Verity</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showVideo(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">🎬</span>
+                        <span class="sidebar-text">Video</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showFreaky(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">🔥</span>
+                        <span class="sidebar-text">Freaky</span>
+                    </button>
+                    <button class="sidebar-item" onclick="openWebsites(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">�</span>
+                        <span class="sidebar-text">Các Web</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showVerity(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">💜</span>
+                        <span class="sidebar-text">Verity</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showFreakyCup(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">⚽</span>
+                        <span class="sidebar-text">FF 27 - Freaky Cup</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <div id="homeContent" class="content-section active">
+                    <div class="hero-section">
+                        <div class="hero-card">
+                            <div class="ff-logo-home">
+                                <span class="ff-text-home">FF</span>
+                                <span class="ff-register-home">®</span>
+                            </div>
+                            <h1>Freaky Foundation</h1>
+                            <p class="hero-subtitle">For the Freak. For the Freedom.</p>
+                            <div class="hero-divider"></div>
+                            <p class="hero-description">Tổ chức bí ẩn nơi những người đặc biệt quy tụ. Tìm hiểu thêm về các thành viên và danh sách truy nã.</p>
+                        </div>
+                    </div>
+
+                    <div class="quick-stats">
+                        <div class="stat-box">
+                            <span class="stat-icon">👥</span>
+                            <span class="stat-label">Thành viên</span>
+                            <span class="stat-value">247</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-icon">⚠️</span>
+                            <span class="stat-label">Truy nã</span>
+                            <span class="stat-value">12</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-icon">✅</span>
+                            <span class="stat-label">Nhiệm vụ hoàn thành</span>
+                            <span class="stat-value">89%</span>
+                        </div>
+                    </div>
+
+                    <div class="main-grid">
+                        <button class="action-card" onclick="showWantedList()">
+                            <span class="card-icon">⚠️</span>
+                            <span class="card-title">WANTED</span>
+                            <span class="card-desc">Danh sách truy nã</span>
+                        </button>
+
+                        <button class="action-card" onclick="showMembers()">
+                            <span class="card-icon">👥</span>
+                            <span class="card-title">THÀNH VIÊN</span>
+                            <span class="card-desc">Danh sách thành viên</span>
+                        </button>
+
+                        <button class="action-card" onclick="showVideo()">
+                            <span class="card-icon">🎬</span>
+                            <span class="card-title">VIDEO</span>
+                            <span class="card-desc">Xem video yêu thích</span>
+                        </button>
+
+                        <button class="action-card" onclick="showFreaky()">
+                            <span class="card-icon">�</span>
+                            <span class="card-title">FREAKY</span>
+                            <span class="card-desc">Huyền thoại Freaky</span>
+                        </button>
+
+                        <button class="action-card" onclick="openWebsites()">
+                            <span class="card-icon">🌐</span>
+                            <span class="card-title">CÁC WEB</span>
+                            <span class="card-desc">Các trang web liên kết</span>
+                        </button>
+
+                        <button class="action-card" onclick="showVerity()">
+                            <span class="card-icon">💜</span>
+                            <span class="card-title">VERITY</span>
+                            <span class="card-desc">Con Verity yêu thích</span>
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ===== FF 27 FREAKY CUP MODALS ===== -->
+    
+    <!-- Main Freaky Cup Modal -->
+    <div id="freakyCupModal" class="modal hidden">
+        <div class="modal-content freaky-cup-main">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <div class="cup-header">
+                <h1>⚽ FF 27 - FREAKY CUP ⚽</h1>
+                <p class="cup-subtitle">Giải Đấu Bóng Đá Quốc Tế</p>
+                <div class="cup-divider"></div>
+            </div>
+            
+            <div class="cup-menu-grid">
+                <button class="cup-menu-btn" onclick="startFreakyCupTournament()">
+                    <span class="menu-icon">🏆</span>
+                    <span class="menu-title">BẢNG ĐẤU</span>
+                    <span class="menu-desc">Xem lịch thi đấu</span>
+                </button>
+                
+                <button class="cup-menu-btn" onclick="startPlayAsPlayer()">
+                    <span class="menu-icon">👤</span>
+                    <span class="menu-title">CHẾ ĐỘ CẦU THỦ</span>
+                    <span class="menu-desc">Đá bóng trên sân</span>
+                </button>
+                
+                <button class="cup-menu-btn" onclick="viewLeaderboard()">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-title">BXH CẦU THỦ</span>
+                    <span class="menu-desc">Top cầu thủ xuất sắc</span>
+                </button>
+                
+                <button class="cup-menu-btn" onclick="viewGameStats()">
+                    <span class="menu-icon">📈</span>
+                    <span class="menu-title">THỐNG KÊ GAME</span>
+                    <span class="menu-desc">Số liệu chi tiết</span>
+                </button>
+                
+                <button class="cup-menu-btn" onclick="customizeTeam()">
+                    <span class="menu-icon">🛠️</span>
+                    <span class="menu-title">TÙY CHỈNH ĐỘI</span>
+                    <span class="menu-desc">Điều chỉnh stats</span>
+                </button>
+                
+                <button class="cup-menu-btn" onclick="toggleGameView2D3D()">
+                    <span class="menu-icon">🎮</span>
+                    <span class="menu-title">CHẾ ĐỘ <span id="gameViewMode">2D</span></span>
+                    <span class="menu-desc">Chuyển đổi 2D/3D</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tournament Modal -->
+    <div id="freakyCupTournamentModal" class="modal hidden">
+        <div class="modal-content tournament-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            
+            <div class="tournament-header">
+                <h2>🏆 FREAKY CUP TOURNAMENT 🏆</h2>
+                <p>Giải Đấu Quốc Tế Bóng Đá Năm 2026</p>
+            </div>
+            
+            <div class="tournament-tabs">
+                <button class="tab-btn active" onclick="showTournamentStage('groups')">📊 Bảng Đấu</button>
+                <button class="tab-btn" onclick="showTournamentStage('knockout')">⚔️ Vòng Loại</button>
+                <button class="tab-btn" onclick="showTournamentStage('semifinal')">🥈 Bán Kết</button>
+                <button class="tab-btn" onclick="showTournamentStage('final')">👑 Chung Kết</button>
+            </div>
+            
+            <!-- Groups Stage -->
+            <div id="groupsStage" class="tournament-stage active">
+                <div class="groups-container">
+                    <div class="group-section">
+                        <h3>🔴 BẢNG A</h3>
+                        <div id="groupA" class="group-teams"></div>
+                    </div>
+                    <div class="group-section">
+                        <h3>🔵 BẢNG B</h3>
+                        <div id="groupB" class="group-teams"></div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                    <button class="btn-primary large" onclick="startGroupMatches()">⚽ BẮT ĐẦU BẢNG ĐẤU</button>
+                    <button class="btn-primary large" onclick="simulateFullTournament()" style="background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);">🏆 SIMULATOR NGUYÊN GIẢI</button>
+                </div>
+            </div>
+            
+            <!-- Knockout Stage -->
+            <div id="knockoutStage" class="tournament-stage hidden">
+                <h3 style="text-align: center; color: var(--primary-color); margin-bottom: 20px;">⚔️ VÒNG LOẠI TRỰC TIẾP</h3>
+                <div id="knockoutBracket"></div>
+                <button class="btn-primary large" onclick="simulateKnockout()">🎯 MỞ VÒNG LOẠI</button>
+            </div>
+            
+            <!-- Semifinal Stage -->
+            <div id="semifinalStage" class="tournament-stage hidden">
+                <h3 style="text-align: center; color: var(--primary-color); margin-bottom: 20px;">🥈 BÁN KẾT</h3>
+                <div id="semifinalMatches"></div>
+                <button class="btn-primary large" onclick="simulateSemifinal()">🎮 XEM BÁN KẾT</button>
+            </div>
+            
+            <!-- Final Stage -->
+            <div id="finalStage" class="tournament-stage hidden">
+                <div id="finalMatch"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Match Simulation Modal -->
+    <div id="matchSimulationModal" class="modal hidden">
+        <div class="modal-content match-simulation">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            
+            <div class="match-header">
+                <div class="match-info">
+                    <div id="team1Info" class="team-info">
+                        <div class="team-info-flag"></div>
+                        <div class="team-info-name"></div>
+                    </div>
+                    <div class="match-score-display">
+                        <div id="matchScore" class="score-big">0 - 0</div>
+                        <div id="matchTime" class="time-display">0:00</div>
+                    </div>
+                    <div id="team2Info" class="team-info">
+                        <div class="team-info-flag"></div>
+                        <div class="team-info-name"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="match-playground">
+                <div class="pitch">
+                    <div class="pitch-line"></div>
+                    <div class="ball-indicator">⚽</div>
+                </div>
+            </div>
+            
+            <div class="match-events-container">
+                <h4>📋 Sự Kiện Trận Đấu</h4>
+                <div id="matchEventsList" class="events-list"></div>
+            </div>
+            
+            <div class="match-controls">
+                <button class="btn-small" onclick="pauseMatchSimulation()">⏸ Tạm Dừng</button>
+                <button class="btn-small" onclick="resumeMatchSimulation()">▶ Tiếp Tục</button>
+                <button class="btn-small" onclick="skipMatchTime()">⏩ +10 Phút</button>
+                <button class="btn-small" onclick="finishMatch()">✅ Kết Thúc</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Player Mode Modal -->
+    <div id="playerModeModal" class="modal hidden">
+        <div class="modal-content player-mode">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            
+            <div class="player-header">
+                <h2>👤 TẠO CẦU THỦ</h2>
+                <p>Tạo cầu thủ và đá cho FFU - Freaky Foundation</p>
+            </div>
+            
+            <div class="player-form">
+                <div class="form-group">
+                    <label>Tên Cầu Thủ</label>
+                    <input type="text" id="playerName" placeholder="Nhập tên cầu thủ...">
+                </div>
+                
+                <div class="form-group">
+                    <label>Quốc Gia</label>
+                    <input type="text" id="playerNation" placeholder="Nhập quốc gia...">
+                </div>
+                
+                <div class="form-group">
+                    <label>Vị Trí</label>
+                    <select id="playerPosition">
+                        <option>Thủ Môn (GK)</option>
+                        <option>Hậu Vệ (DF)</option>
+                        <option>Tiền Vệ (MF)</option>
+                        <option>Tiền Đạo (FW)</option>
+                    </select>
+                </div>
+                
+                <div class="stat-slider">
+                    <label>💨 Tốc Độ (Speed): <span id="speedValue">50</span></label>
+                    <input type="range" min="0" max="100" value="50" oninput="document.getElementById('speedValue').textContent = this.value">
+                </div>
+                
+                <div class="stat-slider">
+                    <label>🎯 Kỹ Năng (Skill): <span id="skillValue">50</span></label>
+                    <input type="range" min="0" max="100" value="50" oninput="document.getElementById('skillValue').textContent = this.value">
+                </div>
+                
+                <div class="stat-slider">
+                    <label>💪 Sức Mạnh (Power): <span id="powerValue">50</span></label>
+                    <input type="range" min="0" max="100" value="50" oninput="document.getElementById('powerValue').textContent = this.value">
+                </div>
+                
+                <div class="stat-slider">
+                    <label>🎪 Độ Chính Xác (Accuracy): <span id="accuracyValue">50</span></label>
+                    <input type="range" min="0" max="100" value="50" oninput="document.getElementById('accuracyValue').textContent = this.value">
+                </div>
+                
+                <div class="stat-slider">
+                    <label>⚡ Thể Lực (Endurance): <span id="enduranceValue">50</span></label>
+                    <input type="range" min="0" max="100" value="50" oninput="document.getElementById('enduranceValue').textContent = this.value">
+                </div>
+                
+                <button class="btn-primary large" onclick="startPlayerMode()">✅ TẠO CẦU THỦ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CEO Dashboard -->
+    <div id="ceoDashboard" class="dashboard hidden">
+        <div class="topbar topbar-ceo">
+            <div class="topbar-left">
+                <button class="btn-sidebar-toggle" onclick="toggleSidebar()" title="Bật/Tắt menu">☰</button>
+                <div class="topbar-brand">
+                    <span class="topbar-logo">FF®</span>
+                    <span class="topbar-title">Freaky Foundation - CEO</span>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="btn-theme-toggle" onclick="toggleTheme()" title="Chế độ sáng/tối">🌙</button>
+                <span class="user-info">👑 CEO</span>
+                <button class="btn-logout" onclick="logout()">Đăng xuất</button>
+            </div>
+        </div>
+
+        <div class="dashboard-wrapper">
+            <aside id="sidebarCeo" class="sidebar">
+                <div class="sidebar-header">
+                    <h3>CEO Menu</h3>
+                    <button class="btn-sidebar-close" onclick="toggleSidebar()">✕</button>
+                </div>
+                <nav class="sidebar-menu">
+                    <button class="sidebar-item active" onclick="showHome(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">🏠</span>
+                        <span class="sidebar-text">Trang chủ</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showWantedList(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">⚠️</span>
+                        <span class="sidebar-text">WANTED</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showMembers(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">👥</span>
+                        <span class="sidebar-text">Thành viên</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showVideo(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">🎬</span>
+                        <span class="sidebar-text">Video</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showFreaky(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">🔥</span>
+                        <span class="sidebar-text">Freaky</span>
+                    </button>
+                    <button class="sidebar-item" onclick="openWebsites(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">🌐</span>
+                        <span class="sidebar-text">Các Web</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showVerity(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">💜</span>
+                        <span class="sidebar-text">Verity</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showFreakyCup(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">⚽</span>
+                        <span class="sidebar-text">FF 27 - Freaky Cup</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showAdmin(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">🎨</span>
+                        <span class="sidebar-text">Admin</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showStats(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">📊</span>
+                        <span class="sidebar-text">Thống kê</span>
+                    </button>
+                    <button class="sidebar-item" onclick="showSettings(); toggleSidebarMobile()">
+                        <span class="sidebar-icon">⚙️</span>
+                        <span class="sidebar-text">Cấu hình</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <main class="main-content">
+                <div id="homeContentCeo" class="content-section active">
+                    <div class="hero-section hero-ceo">
+                        <div class="hero-card">
+                            <div class="ff-logo-home">
+                                <span class="ff-text-home">FF</span>
+                                <span class="ff-register-home">®</span>
+                            </div>
+                            <h1>CEO Dashboard</h1>
+                            <p class="hero-subtitle">Quyền truy cập độc quyền</p>
+                            <div class="hero-divider"></div>
+                            <p class="hero-description">Quản lý toàn bộ hệ thống Freaky Foundation</p>
+                        </div>
+                    </div>
+
+                    <div class="quick-stats">
+                        <div class="stat-box">
+                            <span class="stat-icon">👥</span>
+                            <span class="stat-label">Thành viên</span>
+                            <span class="stat-value">247</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-icon">⚠️</span>
+                            <span class="stat-label">Truy nã</span>
+                            <span class="stat-value">12</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-icon">✅</span>
+                            <span class="stat-label">Nhiệm vụ hoàn thành</span>
+                            <span class="stat-value">89%</span>
+                        </div>
+                    </div>
+
+                    <div class="main-grid ceo-grid">
+                        <button class="action-card ceo-card" onclick="showWantedList()">
+                            <span class="card-icon">⚠️</span>
+                            <span class="card-title">WANTED</span>
+                            <span class="card-desc">Danh sách truy nã</span>
+                        </button>
+
+                        <button class="action-card ceo-card" onclick="showMembers()">
+                            <span class="card-icon">👥</span>
+                            <span class="card-title">THÀNH VIÊN</span>
+                            <span class="card-desc">Quản lý đội ngũ</span>
+                        </button>
+
+                        <button class="action-card ceo-card" onclick="showStats()">
+                            <span class="card-icon">📊</span>
+                            <span class="card-title">THỐNG KÊ</span>
+                            <span class="card-desc">Phân tích dữ liệu</span>
+                        </button>
+
+                        <button class="action-card ceo-card" onclick="showSettings()">
+                            <span class="card-icon">⚙️</span>
+                            <span class="card-title">CẤU HÌNH</span>
+                            <span class="card-desc">Quản lý hệ thống</span>
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Wanted List Modal -->
+    <div id="wantedModal" class="modal hidden">
+        <div class="modal-content wanted-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <div class="wanted-header">
+                <h2>DANH SÁCH TRUY NÃ</h2>
+                <p class="wanted-subtitle">Freaky Foundation Wanted List</p>
+            </div>
+            
+            <div class="wanted-list">
+                <div class="wanted-card" onclick="showWantedDetail()">
+                    <div class="wanted-image">
+                        <img src="Freaky Bao An.jpg" alt="Freaky Bao An">
+                    </div>
+                    <div class="wanted-info">
+                        <h3>FREAKY BAO AN</h3>
+                        <p class="wanted-status">🔴 NGUY HIỂM CẤP ĐỘ CAO</p>
+                        <p class="wanted-id">ID: FFW-001</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wanted Detail Modal -->
+    <div id="wantedDetailModal" class="modal hidden">
+        <div class="modal-content wanted-detail-content">
+            <button class="btn-close" onclick="closeWantedDetail()">✕</button>
+            <div class="wanted-detail">
+                <div class="wanted-detail-image">
+                    <img src="Freaky Bao An.jpg" alt="Freaky Bao An">
+                    <div class="wanted-stamp">WANTED</div>
+                </div>
+                <div class="wanted-detail-info">
+                    <h1>FREAKY BAO AN</h1>
+                    <p class="danger-level">⚠️ MỨC ĐỘ NGUY HIỂM: CAO</p>
+                    
+                    <div class="detail-section">
+                        <h3>Thông tin cơ bản</h3>
+                        <p><strong>Mã ID:</strong> FFW-001</p>
+                        <p><strong>Biệt danh:</strong> Freaky, The Shadow</p>
+                        <p><strong>Trạng thái:</strong> Đang được truy nã</p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Đặc điểm nhận dạng</h3>
+                        <p><strong>Chiều cao:</strong> 170cm</p>
+                        <p><strong>Đặc điểm:</strong> Nhân vật bí ẩn, thành viên huyền thoại FF</p>
+                        <p><strong>Chuyên môn:</strong> Kỹ năng tối thượng, Chiến lược cao cấp</p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Hành động cuối cùng</h3>
+                        <p>Được thấy lần cuối tại Hà Nội vào ngày 11/11/2026</p>
+                        <p class="warning">Cảnh báo: Không tiếp cận nếu không được huấn luyện</p>
+                    </div>
+
+                    <button class="btn-primary" onclick="captureWanted()">BẮT GIỮ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Modal (CEO Only) -->
+    <div id="statsModal" class="modal hidden">
+        <div class="modal-content stats-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>THỐNG KÊ HỆ THỐNG</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Tổng thành viên</h3>
+                    <p class="stat-number">247</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Danh sách truy nã</h3>
+                    <p class="stat-number">12</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Nhiệm vụ hoàn thành</h3>
+                    <p class="stat-number">89%</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Tình trạng hoạt động</h3>
+                    <p class="stat-number">🟢 Active</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal (CEO Only) -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content settings-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>⚙️ CẤU HÌNH HỆ THỐNG</h2>
+            <div class="settings-form">
+                <div class="setting-item">
+                    <label>Tên tổ chức</label>
+                    <input type="text" value="Freaky Foundation" disabled>
+                </div>
+                <div class="setting-item">
+                    <label>Email liên hệ</label>
+                    <input type="email" value="contact@freakyfoundation.com" disabled>
+                </div>
+                <div class="setting-item">
+                    <label>Chế độ bảo mật</label>
+                    <select disabled>
+                        <option>Cao</option>
+                    </select>
+                </div>
+
+                <div class="setting-section">
+                    <h3>🎨 Chủ Đề (Theme)</h3>
+                    <div class="setting-item">
+                        <label>Chọn Theme</label>
+                        <select id="themeSelect" onchange="changeTheme(this.value)">
+                            <option value="light">☀️ Sáng (Light)</option>
+                            <option value="dark">🌙 Tối (Dark)</option>
+                            <option value="aero">� Aero (Gradient)</option>
+                            <option value="neon">⚡ Neon (Neon Vibes)</option>
+                            <option value="forest">🌲 Forest (Green Theme)</option>
+                            <option value="ocean">🌊 Ocean (Blue Theme)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-section">
+                    <h3>🔤 Phông Chữ & Kích Thước</h3>
+                    <div class="setting-item">
+                        <label>Kích thước chữ</label>
+                        <div class="font-size-control">
+                            <button class="btn-size" onclick="changeFontSize('small')">A-</button>
+                            <span id="fontSizeDisplay">100%</span>
+                            <button class="btn-size" onclick="changeFontSize('large')">A+</button>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <label>Phông chữ</label>
+                        <select id="fontSelect" onchange="changeFont(this.value)">
+                            <option value="default">Segoe UI (Mặc định)</option>
+                            <option value="georgia">Georgia</option>
+                            <option value="monospace">Monospace</option>
+                            <option value="courier">Courier New</option>
+                            <option value="arial">Arial</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setting-section">
+                    <h3>✨ Hiệu Ứng & Hiệu Năng</h3>
+                    <div class="setting-item checkbox-item">
+                        <label>
+                            <input type="checkbox" id="reduceMotion" onchange="toggleReduceMotion()">
+                            <span>🚀 Giảm Animation (Reduce Crash)</span>
+                        </label>
+                        <p class="hint">Tắt các hiệu ứng chuyển động để cải thiện hiệu năng</p>
+                    </div>
+                    <div class="setting-item checkbox-item">
+                        <label>
+                            <input type="checkbox" id="enableTransitions" checked onchange="toggleTransitions()">
+                            <span>✨ Bật Hiệu Ứng Chuyển Động</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setting-section">
+                    <h3>🎵 Âm Thanh</h3>
+                    <div class="setting-item setting-music">
+                        <label>Theme.mp3 (Theme 1)</label>
+                        <div class="music-controls">
+                            <button type="button" class="btn-music" onclick="toggleThemeMusic('theme1')">
+                                <span id="musicButtonText">▶️ BẬT NHẠC</span>
+                            </button>
+                            <div class="volume-control">
+                                <input type="range" id="volumeSlider" min="0" max="100" value="50" 
+                                       onchange="setMusicVolume(this.value, 'theme1')" class="volume-slider">
+                                <span id="volumePercent">50%</span>
+                            </div>
+                        </div>
+                        <audio id="themeMusic" loop>
+                            <source src="THEME.mp3" type="audio/mpeg">
+                        </audio>
+                    </div>
+
+                    <div class="setting-item setting-music">
+                        <label>Theme 2.mp3 (Theme 2)</label>
+                        <div class="music-controls">
+                            <button type="button" class="btn-music" onclick="toggleThemeMusic('theme2')">
+                                <span id="musicButtonText2">▶️ BẬT NHẠC</span>
+                            </button>
+                            <div class="volume-control">
+                                <input type="range" id="volumeSlider2" min="0" max="100" value="50" 
+                                       onchange="setMusicVolume(this.value, 'theme2')" class="volume-slider">
+                                <span id="volumePercent2">50%</span>
+                            </div>
+                        </div>
+                        <audio id="themeMusic2" loop>
+                            <source src="THEME 2.mp3" type="audio/mpeg">
+                        </audio>
+                    </div>
+                </div>
+
+                <div class="setting-section">
+                    <h3>🎯 Bố Cục & Hiển Thị</h3>
+                    <div class="setting-item">
+                        <label>Độ bo tròn (Border Radius)</label>
+                        <div class="radius-control">
+                            <button class="btn-radius" onclick="changeBorderRadius('small')">▢ Vuông</button>
+                            <button class="btn-radius" onclick="changeBorderRadius('medium')">◐ Trung Bình</button>
+                            <button class="btn-radius" onclick="changeBorderRadius('large')">● Tròn</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="saveSettings()">💾 Lưu Tất Cả Cấu Hình</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Members Modal (For All Users) -->
+    <div id="membersModal" class="modal hidden">
+        <div class="modal-content members-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>DANH SÁCH THÀNH VIÊN</h2>
+            <p class="members-subtitle">Freaky Foundation Team</p>
+            
+            <div class="members-list members-grid">
+                <!-- Member 1: CEO -->
+                <div class="member-card member-rank-s">
+                    <div class="member-header">
+                        <span class="member-rank">RANK S</span>
+                        <span class="member-avatar">👑</span>
+                    </div>
+                    <h3>TRUONG NHAT ANH</h3>
+                    <p class="member-position">CEO</p>
+                    <p class="member-desc">Lãnh đạo tối cao của tổ chức</p>
+                    <div class="member-stats">
+                        <span>💪 Sức mạnh: 100%</span>
+                        <span>🎖️ Kinh nghiệm: 20 năm</span>
+                    </div>
+                </div>
+
+                <!-- Member 2: Assistant -->
+                <div class="member-card member-rank-a">
+                    <div class="member-header">
+                        <span class="member-rank">RANK A</span>
+                        <span class="member-avatar">🎯</span>
+                    </div>
+                    <h3>LE THANH TRONG NHAN</h3>
+                    <p class="member-position">ASSISTANT</p>
+                    <p class="member-desc">Trợ lý đắc lực của CEO</p>
+                    <div class="member-stats">
+                        <span>💪 Sức mạnh: 85%</span>
+                        <span>🎖️ Kinh nghiệm: 15 năm</span>
+                    </div>
+                </div>
+
+                <!-- Member 3: Trusted Employee -->
+                <div class="member-card member-rank-b">
+                    <div class="member-header">
+                        <span class="member-rank">RANK B</span>
+                        <span class="member-avatar">🛡️</span>
+                    </div>
+                    <h3>LE TAN KIET</h3>
+                    <p class="member-position">TRUSTED EMP</p>
+                    <p class="member-desc">Nhân viên được tin tưởng</p>
+                    <div class="member-stats">
+                        <span>💪 Sức mạnh: 70%</span>
+                        <span>🎖️ Kinh nghiệm: 10 năm</span>
+                    </div>
+                </div>
+
+                <!-- Member 4: Freaky Leader -->
+                <div class="member-card member-rank-z">
+                    <div class="member-header">
+                        <span class="member-rank">RANK Z+</span>
+                        <span class="member-avatar">⚡</span>
+                    </div>
+                    <h3>FREAKY BAO AN</h3>
+                    <p class="member-position">FREAKY LEADER</p>
+                    <p class="member-desc">Huyền thoại của tổ chức</p>
+                    <div class="member-stats">
+                        <span>💪 Sức mạnh: ∞</span>
+                        <span>🎖️ Kinh nghiệm: Bí ẩn</span>
+                    </div>
+                </div>
+
+                <!-- Member 5: Regular Member -->
+                <div class="member-card member-rank-c">
+                    <div class="member-header">
+                        <span class="member-rank">RANK C</span>
+                        <span class="member-avatar">👤</span>
+                    </div>
+                    <h3>THÀNH VIÊN #005</h3>
+                    <p class="member-position">MEMBER</p>
+                    <p class="member-desc">Thành viên cộng đồng</p>
+                    <div class="member-stats">
+                        <span>💪 Sức mạnh: 60%</span>
+                        <span>🎖️ Kinh nghiệm: 5 năm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div id="videoModal" class="modal hidden">
+        <div class="modal-content video-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>🎬 VIDEO PLAYER</h2>
+            
+            <div class="video-player-section">
+                <video id="videoPlayer" class="video-player" controls>
+                    <source src="" type="video/mp4">
+                    Trình duyệt của bạn không hỗ trợ video.
+                </video>
+            </div>
+
+            <div class="video-controls-section">
+                <h3>Thêm Video</h3>
+                <div class="video-input-group">
+                    <input type="text" id="youtubeUrl" placeholder="Dán URL YouTube hoặc MP4..." class="video-input">
+                    <button class="btn-primary" onclick="loadVideo()">Tải Video</button>
+                </div>
+                
+                <div class="video-upload-group">
+                    <label class="file-upload-label">
+                        <input type="file" id="videoFile" accept="video/mp4,video/webm" onchange="loadLocalVideo(event)">
+                        <span class="file-upload-btn">📁 Upload MP4</span>
+                    </label>
+                </div>
+
+                <div class="video-presets">
+                    <h4>Video mẫu:</h4>
+                    <button class="preset-btn" onclick="loadPresetVideo('https://www.w3schools.com/html/mov_bbb.mp4')">
+                        🎥 Big Buck Bunny
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Freaky Modal -->
+    <div id="freakyModal" class="modal hidden">
+        <div class="modal-content freaky-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>🔥 FREAKY BAO AN - HUYỀN THOẠI</h2>
+            <div class="freaky-image-container">
+                <img src="Freaky Bao An 2.jpg" alt="Freaky Bao An 2" class="freaky-image">
+                <div class="freaky-overlay">
+                    <span class="freaky-badge">LEGEND</span>
+                </div>
+            </div>
+            <p class="freaky-description">
+                Freaky Bao An - Người anh hùng huyền thoại của Freaky Foundation.
+                Sức mạnh vô hạn, trí tuệ siêu phàm, và quyết tâm thép.
+            </p>
+        </div>
+    </div>
+
+    <!-- Websites Modal -->
+    <div id="websitesModal" class="modal hidden">
+        <div class="modal-content websites-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>🌐 CÁC TRANG WEB LIÊN KẾT</h2>
+            <p class="websites-subtitle">Truy cập các trang web của Freaky Foundation</p>
+            
+            <div class="websites-grid">
+                <div class="website-card">
+                    <div class="website-icon">📺</div>
+                    <h3>MyTube 2</h3>
+                    <p class="website-desc">Nền tảng video chia sẻ</p>
+                    <a href="https://mytube2-official-v16.vercel.app/" target="_blank" class="btn-visit">Truy cập →</a>
+                </div>
+
+                <div class="website-card">
+                    <div class="website-icon">🔥</div>
+                    <h3>FREAKY 1</h3>
+                    <p class="website-desc">Trang chính thức Freaky</p>
+                    <a href="https://freaky-official.vercel.app/" target="_blank" class="btn-visit">Truy cập →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verity Modal -->
+    <div id="verityModal" class="modal hidden">
+        <div class="modal-content verity-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>💜 VERITY - CON VERITY</h2>
+            <div class="verity-image-container">
+                <img src="verity.jpg" alt="Verity" class="verity-image">
+            </div>
+            <p class="verity-description">
+                Verity - Sinh vật kỳ diệu của Freaky Foundation.
+                Dễ thương, thông minh, và đầy năng lượng! 💜
+            </p>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal (CEO Only) -->
+    <div id="adminModal" class="modal hidden">
+        <div class="modal-content admin-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>🎨 ADMIN PANEL - CẤU HÌNH GIAO DIỆN</h2>
+            
+            <div class="admin-grid">
+                <div class="admin-card admin-disco">
+                    <div class="admin-icon">🕺</div>
+                    <h3>DISCO</h3>
+                    <p class="admin-desc">Chế độ Rainbow sôi động</p>
+                    <button class="btn-admin" onclick="applyAdminTheme('disco')">Áp dụng</button>
+                </div>
+
+                <div class="admin-card admin-rain">
+                    <div class="admin-icon">🌧️</div>
+                    <h3>MƯA FREAKY</h3>
+                    <p class="admin-desc">Hiệu ứng mưa đầy linh động</p>
+                    <button class="btn-admin" onclick="applyAdminTheme('rain')">Áp dụng</button>
+                </div>
+
+                <div class="admin-card admin-rainbow">
+                    <div class="admin-icon">🌈</div>
+                    <h3>RAINBOW</h3>
+                    <p class="admin-desc">Tất cả màu sắc hòa quyện</p>
+                    <button class="btn-admin" onclick="applyAdminTheme('rainbow')">Áp dụng</button>
+                </div>
+
+                <div class="admin-card admin-chocolate">
+                    <div class="admin-icon">🍫</div>
+                    <h3>CHOCOLATE</h3>
+                    <p class="admin-desc">Màu nâu ấm áp và sang trọng</p>
+                    <button class="btn-admin" onclick="applyAdminTheme('chocolate')">Áp dụng</button>
+                </div>
+
+                <div class="admin-card admin-image-rain">
+                    <div class="admin-icon">🖼️</div>
+                    <h3>MƯA ẢNH FREAKY</h3>
+                    <p class="admin-desc">Hình ảnh Freaky rơi xuống</p>
+                    <button class="btn-admin" onclick="applyAdminTheme('imagerain')">Áp dụng</button>
+                </div>
+
+                <div class="admin-card admin-reset">
+                    <div class="admin-icon">🔄</div>
+                    <h3>ĐẶT LẠI</h3>
+                    <p class="admin-desc">Quay lại chế độ mặc định</p>
+                    <button class="btn-admin btn-reset" onclick="applyAdminTheme('reset')">Đặt lại</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div id="videoModal" class="modal hidden">
+        <div class="modal-content video-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>🎬 VIDEO PLAYER</h2>
+            
+            <div class="video-player-section">
+                <video id="videoPlayer" class="video-player" controls>
+                    <source src="" type="video/mp4">
+                    Trình duyệt của bạn không hỗ trợ video.
+                </video>
+            </div>
+
+            <div class="video-controls-section">
+                <h3>Thêm Video</h3>
+                <div class="video-input-group">
+                    <input type="text" id="youtubeUrl" placeholder="Dán URL YouTube hoặc video trực tiếp..." class="video-input">
+                    <button class="btn-video-load" onclick="loadVideo()">🔗 Tải video</button>
+                </div>
+
+                <div class="video-upload-group">
+                    <label class="btn-video-upload">
+                        📁 Tải video MP4
+                        <input type="file" id="videoFile" accept="video/mp4" onchange="loadLocalVideo(event)" style="display:none;">
+                    </label>
+                </div>
+
+                <div class="video-presets">
+                    <h3>Video Nhanh</h3>
+                    <div class="preset-buttons">
+                        <button class="btn-preset" onclick="loadPresetVideo('https://www.youtube.com/watch?v=dQw4w9WgXcQ')">▶️ Sample Video</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Freaky Modal -->
+    <div id="freakyModal" class="modal hidden">
+        <div class="modal-content freaky-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>🔥 FREAKY - HUYỀN THOẠI</h2>
+            <div class="freaky-image-container">
+                <img src="Freaky Bao An 2.png" alt="Freaky Bao An" class="freaky-image">
+            </div>
+            <div class="freaky-description">
+                <h3>FREAKY BAO AN - THE LEGEND</h3>
+                <p>Nơi huyền thoại được sinh ra.</p>
+                <p>Thành viên huyền thoại của Freaky Foundation.</p>
+                <p>Sức mạnh vô hạn, trí tuệ siêu phàm.</p>
+                <p class="freaky-quote">"For the Freak. For the Freedom."</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Websites Modal -->
+    <div id="websitesModal" class="modal hidden">
+        <div class="modal-content websites-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>🌐 CÁC TRANG WEB LIÊN KẾT</h2>
+            <p class="websites-subtitle">Truy cập các nền tảng chính thức</p>
+            
+            <div class="websites-grid">
+                <div class="website-card">
+                    <div class="website-icon">▶️</div>
+                    <h3>MYTUBE 2</h3>
+                    <p class="website-desc">Nền tảng video chia sẻ hiện đại</p>
+                    <a href="https://mytube2-official-v16.vercel.app/" target="_blank" class="btn-visit">Truy cập →</a>
+                </div>
+
+                <div class="website-card">
+                    <div class="website-icon">🔥</div>
+                    <h3>FREAKY 1</h3>
+                    <p class="website-desc">Trang chính thức Freaky Foundation</p>
+                    <a href="https://freaky-official.vercel.app/" target="_blank" class="btn-visit">Truy cập →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Freaky Cup Game Modal -->
+    <div id="freakyCupModal" class="modal hidden">
+        <div class="modal-content freaky-cup-content">
+            <button class="btn-close" onclick="closeModal()">✕</button>
+            <h2>⚽ FF 27 - FREAKY CUP</h2>
+            <p class="game-subtitle">Thế giới cầu thủ Freaky - Giải đấu huyền thoại</p>
+            
+            <div class="game-menu">
+                <button class="game-btn" onclick="startFreakyCupTournament()">
+                    <span class="game-icon">🏆</span>
+                    <span>Bắt đầu Freaky Cup</span>
+                    <span class="game-desc">Quản lý đội và thi đấu</span>
+                </button>
+
+                <button class="game-btn" onclick="startPlayAsPlayer()">
+                    <span class="game-icon">👤</span>
+                    <span>Chế độ Cầu Thủ</span>
+                    <span class="game-desc">Tôi là cầu thủ - Chơi trên sân</span>
+                </button>
+
+                <button class="game-btn" onclick="viewLeaderboard()">
+                    <span class="game-icon">📊</span>
+                    <span>Bảng xếp hạng</span>
+                    <span class="game-desc">Top cầu thủ & đội</span>
+                </button>
+
+                <button class="game-btn" onclick="toggleGameView2D3D()">
+                    <span class="game-icon">🎮</span>
+                    <span>Chế độ <span id="gameViewMode">2D</span></span>
+                    <span class="game-desc">Chuyển đổi 2D/3D</span>
+                </button>
+
+                <button class="game-btn" onclick="viewGameStats()">
+                    <span class="game-icon">📈</span>
+                    <span>Thống kê trò chơi</span>
+                    <span class="game-desc">Chi tiết tất cả trận đấu</span>
+                </button>
+
+                <button class="game-btn" onclick="customizeTeam()">
+                    <span class="game-icon">🛠️</span>
+                    <span>Tùy chỉnh Đội</span>
+                    <span class="game-desc">Thay đổi Stat cầu thủ</span>
+                </button>
+            </div>
+
+            <div id="gameContent" class="game-content hidden"></div>
+        </div>
+    </div>
+
+    <!-- Freaky Cup Tournament Modal -->
+    <div id="freakyCupTournamentModal" class="modal hidden">
+        <div class="modal-content tournament-content">
+            <button class="btn-close" onclick="closeAllModals()">✕</button>
+            <h2>⚽ FREAKY CUP TOURNAMENT</h2>
+            
+            <div class="tournament-tabs">
+                <button class="tab-btn active" onclick="showTournamentStage('groups')">
+                    📋 Bảng Đấu
+                </button>
+                <button class="tab-btn" onclick="showTournamentStage('knockout')">
+                    🎯 Vòng Loại Trực Tiếp
+                </button>
+                <button class="tab-btn" onclick="showTournamentStage('semifinal')">
+                    🏅 Bán Kết
+                </button>
+                <button class="tab-btn" onclick="showTournamentStage('final')">
+                    👑 Chung Kết
+                </button>
+            </div>
+
+            <div class="tournament-stage" id="groupsStage">
+                <div class="group-container">
+                    <!-- Group A -->
+                    <div class="group">
+                        <h3>📍 Bảng A</h3>
+                        <div class="group-teams" id="groupA"></div>
+                    </div>
+                    <!-- Group B -->
+                    <div class="group">
+                        <h3>📍 Bảng B</h3>
+                        <div class="group-teams" id="groupB"></div>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="startGroupMatches()">Bắt đầu Bảng Đấu</button>
+            </div>
+
+            <div class="tournament-stage hidden" id="knockoutStage">
+                <div id="knockoutBracket"></div>
+                <button class="btn-primary" onclick="simulateKnockout()">Mô phỏng Vòng Loại</button>
+            </div>
+
+            <div class="tournament-stage hidden" id="semifinalStage">
+                <div id="semifinalMatches"></div>
+                <button class="btn-primary" onclick="simulateSemifinal()">Mô phỏng Bán Kết</button>
+            </div>
+
+            <div class="tournament-stage hidden" id="finalStage">
+                <div id="finalMatch"></div>
+                <button class="btn-primary" onclick="simulateFinal()">Mô phỏng Chung Kết</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Match Simulation Modal -->
+    <div id="matchSimulationModal" class="modal hidden">
+        <div class="modal-content match-simulation-content">
+            <button class="btn-close" onclick="closeAllModals()">✕</button>
+            <h2>⚽ LIVE MATCH - SIMULATION</h2>
+            
+            <div class="match-header">
+                <div class="team-vs">
+                    <div class="team-info" id="team1Info"></div>
+                    <div class="score-display">
+                        <span id="matchScore">0 - 0</span>
+                        <span id="matchTime">0:00</span>
+                    </div>
+                    <div class="team-info" id="team2Info"></div>
+                </div>
+            </div>
+
+            <div class="pitch-container">
+                <div class="soccer-pitch" id="soccerPitch">
+                    <div class="pitch-grid">
+                        <!-- Các cầu thủ sẽ được vẽ ở đây -->
+                    </div>
+                    <div class="pitch-events" id="pitchEvents"></div>
+                </div>
+            </div>
+
+            <div class="match-events">
+                <h3>📺 Diễn Biến Trận Đấu</h3>
+                <div class="events-list" id="matchEventsList"></div>
+            </div>
+
+            <div class="match-controls">
+                <button class="btn-control" onclick="pauseMatchSimulation()">⏸ Tạm Dừng</button>
+                <button class="btn-control" onclick="resumeMatchSimulation()">▶ Tiếp Tục</button>
+                <button class="btn-control" onclick="skipMatchTime()">⏩ Bỏ Qua</button>
+                <button class="btn-primary" onclick="finishMatch()">Kết Thúc</button>
+            </div>
+
+            <div class="match-stats">
+                <h3>📊 Thống Kê</h3>
+                <div class="stats-grid" id="matchStatsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Player Mode Modal -->
+    <div id="playerModeModal" class="modal hidden">
+        <div class="modal-content player-mode-content">
+            <button class="btn-close" onclick="closeAllModals()">✕</button>
+            <h2>👤 CHẾ ĐỘ CẦU THỦ</h2>
+            
+            <div class="player-setup">
+                <h3>Tạo Cầu Thủ Của Bạn</h3>
+                <div class="form-group">
+                    <label>Tên Cầu Thủ</label>
+                    <input type="text" id="playerName" placeholder="Nhập tên cầu thủ">
+                </div>
+
+                <div class="form-group">
+                    <label>Quốc Tịch</label>
+                    <select id="playerNation">
+                        <option>Việt Nam</option>
+                        <option>Pháp</option>
+                        <option>Anh</option>
+                        <option>Tây Ban Nha</option>
+                        <option>Đức</option>
+                        <option>Ý</option>
+                        <option>Brazil</option>
+                        <option>Argentina</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Vị Trí</label>
+                    <select id="playerPosition">
+                        <option>Thủ Môn (GK)</option>
+                        <option>Hậu Vệ (DEF)</option>
+                        <option>Tiền Vệ (MID)</option>
+                        <option>Tiền Đạo (STR)</option>
+                    </select>
+                </div>
+
+                <div class="player-stats">
+                    <h4>Phân Bổ Stat (Tổng 100)</h4>
+                    <div class="stat-slider">
+                        <label>Tốc Độ</label>
+                        <input type="range" min="0" max="100" value="50" onchange="updatePlayerStats()">
+                        <span id="speedValue">50</span>
+                    </div>
+                    <div class="stat-slider">
+                        <label>Kỹ Thuật</label>
+                        <input type="range" min="0" max="100" value="50" onchange="updatePlayerStats()">
+                        <span id="skillValue">50</span>
+                    </div>
+                    <div class="stat-slider">
+                        <label>Sức Mạnh</label>
+                        <input type="range" min="0" max="100" value="30" onchange="updatePlayerStats()">
+                        <span id="powerValue">30</span>
+                    </div>
+                    <div class="stat-slider">
+                        <label>Chính Xác</label>
+                        <input type="range" min="0" max="100" value="50" onchange="updatePlayerStats()">
+                        <span id="accuracyValue">50</span>
+                    </div>
+                    <div class="stat-slider">
+                        <label>Đề Kháng</label>
+                        <input type="range" min="0" max="100" value="40" onchange="updatePlayerStats()">
+                        <span id="enduranceValue">40</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="startPlayerMode()">Bắt Đầu Chơi</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+</body>
+</html>
