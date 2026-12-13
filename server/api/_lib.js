@@ -1,27 +1,50 @@
 // =========================================================================
 // Shared helpers cho mọi API route (Vercel Serverless)
+// Giao tiếp Supabase qua @supabase/supabase-js (REST + PostgREST), KHÔNG dùng
+// kết nối Postgres trực tiếp. Service Role Key chỉ tồn tại ở server.
 // =========================================================================
-import pg from 'pg';
+import { createClient } from '@supabase/supabase-js';
 import jwt from 'jsonwebtoken';
 
-const { Pool } = pg;
-
-// Supabase Connection String (Project Settings → Database → Connection string → URI)
-// Dùng pooler port 6543 cho serverless.
-const DATABASE_URL = process.env.DATABASE_URL;
+const SUPABASE_URL = process.env.SUPABASE_URL || '';
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const JWT_SECRET = process.env.JWT_SECRET || 'change-me-in-vercel-env';
 
-let pool = null;
-export function getPool() {
-  if (!pool) {
-    if (!DATABASE_URL) throw new Error('DATABASE_URL not configured');
-    pool = new Pool({
-      connectionString: DATABASE_URL,
-      ssl: DATABASE_URL.includes('supabase') ? { rejectUnauthorized: false } : false,
-      max: 3
+// Cache client theo instance function serverless (KHÔNG tạo mỗi request).
+let supabase = null;
+export function getSupabase() {
+  if (!supabase) {
+    if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+      const e = new Error('Supabase not configured: thiếu SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY');
+      e.status = 500;
+      throw e;
+    }
+    // Service role bypass RLS — chỉ dùng server-side, tuyệt đối không trả về client.
+    supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { headers: { 'X-Client-Info': 'fta-serverless-api' } }
     });
   }
-  return pool;
+  return supabase;
+}
+
+/**
+ * Chuyển lỗi PostgREST/Supabase về Error có status chuẩn.
+ */
+export function dbError(err, fallback = 'Database error') {
+  if (!err) return new Error(fallback);
+  if (err instanceof Error) {
+    if (!err.status) err.status = 500;
+    return err;
+  }
+  const msg = err.message || err.details || err.hint || fallback;
+  const e = new Error(msg);
+  if (err.code === '23505') e.status = 409;               // unique_violation
+  else if (err.code === '23503') e.status = 400;          // foreign_key_violation
+  else if (err.code === '23514') e.status = 400;          // check_violation
+  else if (err.code === '42501' || err.code === 'PGRST301') e.status = 401; // permission/RLS
+  else e.status = 500;
+  return e;
 }
 
 export function signToken(accountId) {
@@ -93,7 +116,8 @@ export async function readBody(req) {
 }
 
 export function handleError(res, err) {
-  console.error('[FTA API]', err.message);
-  const code = err.status || 500;
-  json(res, code, { error: err.message || 'Server error' });
+  const e = dbError(err);
+  console.error('[FTA API]', e.message);
+  const code = e.status || 500;
+  json(res, code, { error: e.message || 'Server error' });
 }

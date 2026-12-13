@@ -771,7 +771,7 @@
                 Để bật tài khoản:<br>
                 1. Deploy thư mục game + server lên <strong>Vercel</strong> (xem <code>server/README.md</code>).<br>
                 2. Tạo project <strong>Supabase</strong>, chạy <code>schema.sql</code>.<br>
-                3. Thêm biến môi trường <code>DATABASE_URL</code> + <code>JWT_SECRET</code> trên Vercel.<br>
+                3. Thêm biến môi trường <code>SUPABASE_URL</code> + <code>SUPABASE_SERVICE_ROLE_KEY</code> + <code>JWT_SECRET</code> trên Vercel.<br>
                 4. Mở URL Vercel → tab Tài khoản → tạo tài khoản.<br><br>
                 Game hiện vẫn chạy bình thường và lưu cục bộ trong trình duyệt.
               </div>

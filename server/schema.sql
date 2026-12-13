@@ -3,6 +3,7 @@
 -- Chạy file này trong Supabase Dashboard → SQL Editor
 -- =========================================================================
 
+-- Tăng id nếu bảng đã tồn tại từ phiên bản trước (bigserial đã tự tăng)
 create table if not exists public.fta_accounts (
   id          bigserial primary key,
   username    text not null unique,
@@ -25,9 +26,8 @@ create table if not exists public.fta_saves (
 
 create index if not exists idx_fta_saves_updated on public.fta_saves (updated_at desc);
 
--- Khoá/public không truy cập trực tiếp từ client: server dùng PgBouncer connection.
--- Nếu project dùng Row Level Security mặc định: bảng nằm trong schema public, RLS bật
--- sẽ chặn anon. Ta KHÔNG cần policy nào cho anon, vì client không gọi Supabase REST
--- trực tiếp — mọi truy cập đi qua API Vercel dùng POSTGRES connection (role postgres).
+-- RLS bật: chặn truy cập từ anon key (client trình duyệt).
+-- API Vercel dùng SUPABASE_SERVICE_ROLE_KEY → bypass RLS, nên KHÔNG cần policy nào.
+-- Tuyệt đối không dùng service role key ở phía client.
 alter table public.fta_accounts enable row level security;
 alter table public.fta_saves enable row level security;

@@ -1,6 +1,6 @@
 // GET /api/save   → tải save của tài khoản
 // PUT /api/save   { save: {...} }  → lưu save (upsert)
-import { cors, json, readBody, handleError, getPool, requireAuth } from './_lib.js';
+import { cors, json, readBody, handleError, getSupabase, requireAuth } from './_lib.js';
 
 function extractStats(s) {
   const st = (s && s.stats) || {};
@@ -16,22 +16,24 @@ export default async function handler(req, res) {
   if (cors(req, res)) return;
   try {
     const accountId = requireAuth(req);
-    const pool = getPool();
+    const sb = getSupabase();
 
     if (req.method === 'GET') {
-      const r = await pool.query(
-        'select save_json, updated_at from fta_saves where account_id = $1',
-        [accountId]
-      );
-      if (r.rowCount === 0) {
-        await pool.query(
-          `insert into fta_saves (account_id, save_json) values ($1, '{}'::jsonb)
-           on conflict (account_id) do nothing`,
-          [accountId]
-        );
+      const { data: rows, error } = await sb
+        .from('fta_saves')
+        .select('save_json, updated_at')
+        .eq('account_id', accountId)
+        .limit(1);
+      if (error) throw error;
+      if (!rows || rows.length === 0) {
+        // Tạo bản ghi rỗng
+        const { error: e2 } = await sb
+          .from('fta_saves')
+          .upsert({ account_id: accountId, save_json: {}, updated_at: new Date().toISOString() }, { onConflict: 'account_id', ignoreDuplicates: true });
+        if (e2) throw e2;
         return json(res, 200, { save: null, updatedAt: null });
       }
-      const row = r.rows[0];
+      const row = rows[0];
       const save = row.save_json || {};
       return json(res, 200, {
         save: Object.keys(save).length ? save : null,
@@ -47,20 +49,27 @@ export default async function handler(req, res) {
       if (jsonStr.length > 900 * 1024) return json(res, 413, { error: 'Save quá lớn (>900KB).' });
 
       const st = extractStats(save);
-      await pool.query(
-        `insert into fta_saves (account_id, save_json, gold, gems, max_wave, total_kills, updated_at)
-         values ($1, $2::jsonb, $3, $4, $5, $6, now())
-         on conflict (account_id) do update set
-           save_json = excluded.save_json,
-           gold = excluded.gold,
-           gems = excluded.gems,
-           max_wave = excluded.max_wave,
-           total_kills = excluded.total_kills,
-           updated_at = now()`,
-        [accountId, jsonStr, st.gold, st.gems, st.maxWave, st.totalKills]
-      );
-      await pool.query('update fta_accounts set last_seen = now() where id = $1', [accountId]);
-      return json(res, 200, { ok: true, updatedAt: new Date().toISOString() });
+      const now = new Date().toISOString();
+      const { error: e2 } = await sb
+        .from('fta_saves')
+        .upsert({
+          account_id: accountId,
+          save_json: save,
+          gold: st.gold,
+          gems: st.gems,
+          max_wave: st.maxWave,
+          total_kills: st.totalKills,
+          updated_at: now
+        }, { onConflict: 'account_id' });
+      if (e2) throw e2;
+
+      const { error: e3 } = await sb
+        .from('fta_accounts')
+        .update({ last_seen: now })
+        .eq('id', accountId);
+      if (e3) throw e3;
+
+      return json(res, 200, { ok: true, updatedAt: now });
     }
 
     return json(res, 405, { error: 'Method not allowed' });
